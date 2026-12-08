@@ -1,0 +1,526 @@
+# Prompt: Recreate the Interviewer Select Availability Prototype
+
+Build a fully interactive, high-fidelity enterprise UI prototype for an internal interview scheduling application. The interface is used by employees who act as interviewers to set their reusable general availability and provide availability for a specific interview cycle.
+
+The goal is to help interviewers efficiently communicate when they can participate in interviews. This is not a candidate-facing scheduling tool and should not look like a consumer calendar app.
+
+Create a self-contained prototype with working interactions, realistic sample data, and persistent state while the prototype is open. Use a clean, restrained enterprise design system. Prioritize hierarchy, clarity, compactness, and functional behavior over decorative styling.
+
+## 1. Overall structure
+
+The prototype should have two primary tabs:
+
+- **General availability**
+- **Specific date range**
+
+Switching tabs should display the corresponding interface without navigating away from the prototype.
+
+Use a simple visual hierarchy:
+- Page heading and short explanatory description
+- Time-zone context
+- Compact day/date rows
+- Availability summaries
+- Edit controls
+- Expanded editing interface when a user chooses to edit
+
+Avoid a full calendar-grid layout. Availability should be presented as a list of weekdays or dates, grouped by week where appropriate.
+
+## 2. General availability tab
+
+### Purpose
+
+This is the interviewer's reusable weekly availability preference.
+
+It is not a commitment to participate in a particular interview cycle.
+
+### Header
+
+Display:
+
+**When are you generally available for interviews?**
+
+Supporting text:
+“Set your typical Monday–Friday availability.”
+
+Show the interviewer’s work time zone as read-only contextual information.
+
+Example:
+
+**Your work time zone**
+Eastern Time (ET)
+
+### Weekday list
+
+Display five compact rows:
+
+- Monday
+- Tuesday
+- Wednesday
+- Thursday
+- Friday
+
+Each row should display:
+- Weekday name
+- Summary of selected availability
+- Edit button
+
+Example data:
+
+Monday — 9:00 AM–12:00 PM · 1:00 PM–5:00 PM
+Tuesday — 9:00 AM–5:00 PM
+Wednesday — 9:00 AM–12:00 PM
+Thursday — No availability added
+Friday — 1:00 PM–5:00 PM
+
+The rows should be visually compact when not being edited.
+
+### General availability editing
+
+Clicking Edit on a weekday should expand that row into an inline editor.
+
+The editor should include:
+
+- Day name
+- Time-zone context
+- Editable start and end time controls
+- Remove action for each range
+- Add time action
+- Preset availability buttons
+- Apply to interaction
+- Save
+- Cancel
+
+Time ranges must be editable in 30-minute increments.
+
+Use a 9:00 AM–5:00 PM workday boundary, Monday through Friday.
+
+Allow one or more time ranges per day.
+
+Example editor:
+
+Monday
+
+[9:00 AM ▼] to [12:00 PM ▼] [Remove]
+
+[1:00 PM ▼] to [5:00 PM ▼] [Remove]
+
+[+ Add time]
+
+Preset buttons:
+- Morning 9–12
+- Afternoon 1–5
+- Full day 9–5
+
+Clicking a preset replaces the current draft time ranges with that preset’s range.
+
+Clicking Add time adds another editable time range. Default the new range to a reasonable valid interval.
+
+Clicking Remove deletes the corresponding range.
+
+If all ranges are removed, show:
+
+“No availability added for this day.”
+
+### Save and Cancel
+
+Save should:
+- Validate that each range has a start time earlier than its end time.
+- Merge overlapping or touching time ranges automatically.
+- Persist the changes to that weekday.
+- Exit editing mode.
+- Update the summary row.
+
+Cancel should:
+- Discard unsaved edits.
+- Restore the previously saved values.
+- Exit editing mode.
+
+Do not autosave.
+
+## 3. General availability: Apply to interaction
+
+The interviewer should be able to copy one weekday’s availability to other weekdays.
+
+Use an inline expansion beneath the edited day rather than a modal.
+
+Label:
+
+**Apply to**
+
+Display checkboxes for the other weekdays.
+
+For example, while editing Monday:
+
+☐ Tuesday
+☐ Wednesday
+☐ Thursday
+☐ Friday
+
+Include an Apply button.
+
+Behavior:
+- The source weekday is excluded from the destinations.
+- Multiple destination weekdays can be selected.
+- Applying copies the source day’s currently selected time ranges to each destination.
+- Applying replaces the destination weekday’s existing availability; it does not merge with it.
+- The copy is one-time only. The destination does not remain linked to the source.
+- Subsequent edits to one weekday do not affect other weekdays.
+- Applying should update the saved weekday data and refresh the list.
+
+## 4. Specific date range tab
+
+### Purpose
+
+This is the interviewer’s availability for a particular interview cycle.
+
+General availability can be mapped to actual dates in the cycle, but these date-specific ranges are editable independently.
+
+Example date range:
+
+**Availability for Oct 16 – Nov 1**
+
+Supporting text:
+“All availability in this scheduling flow is shown in one interview time zone.”
+
+### Time-zone context
+
+The scheduling time zone is determined by the interview location configured earlier in the scheduling workflow.
+
+The availability module must not contain a location selector.
+
+Display a read-only context panel:
+
+**Interview time zone**
+Pacific Time (PT)
+
+“Based on interview location: San Francisco”
+
+Supporting message:
+
+“All times below are shown in Pacific Time (PT). The system converts the interviewer’s Eastern Time availability automatically.”
+
+Show interviewer context separately:
+
+**Interviewer**
+Jordan Lee
+
+**Interviewer time zone**
+Eastern Time (ET)
+
+The recruiter or interviewer should never have to guess which time zone a displayed time represents.
+
+The interview time zone is canonical throughout this specific-date availability view. The interviewer’s local time zone is informational context only.
+
+### Weekly grouping
+
+Group actual dates into week sections.
+
+Example:
+
+**Week of Oct 12**
+- Fri, Oct 16
+
+**Week of Oct 19**
+- Mon, Oct 19
+- Tue, Oct 20
+- Wed, Oct 21
+- Thu, Oct 22
+- Fri, Oct 23
+
+**Week of Oct 26**
+- Mon, Oct 26
+- Tue, Oct 27
+- Wed, Oct 28
+- Thu, Oct 29
+- Fri, Oct 30
+
+Each date row should display:
+- Day and date
+- Availability summary
+- Edited indicator if applicable
+- Outlook conflict indicator if applicable
+- Edit button
+
+Use the week as a presentation grouping, not as the data unit. Each date must remain individually editable.
+
+### Date-specific editing
+
+Clicking Edit on a date expands an inline editor with the same structure and interactions as general availability editing:
+
+- Editable time ranges
+- Add time
+- Remove time
+- Preset buttons
+- Apply to
+- Save
+- Cancel
+
+Use the interview time zone in the editor.
+
+The available ranges should be pre-populated by mapping that weekday’s general availability to the selected date.
+
+Important behavior:
+- Mapping general availability to a date creates a copy.
+- Changing a specific date does not automatically change general availability.
+- Changes to general availability do not automatically overwrite dates already mapped to a cycle.
+- Time ranges are edited in 30-minute increments.
+- Overlapping and touching ranges merge automatically on Save.
+
+## 5. Specific date range: Apply to interaction
+
+The user should be able to copy a date’s availability to other dates.
+
+The Apply to controls should be partially visible upfront within the editor, rather than requiring the user to drill into another screen.
+
+Display:
+
+**Apply to**
+
+Two shortcut checkboxes:
+
+☐ Remaining Mondays
+
+☐ Rest of this week
+
+Use the appropriate weekday dynamically based on the source date.
+
+Below the shortcuts, provide:
+
+**Choose dates…**
+
+Clicking Choose dates expands an inline date-selection drawer grouped by week.
+
+Example:
+
+**Week of Oct 19**
+
+☐ Mon, Oct 19
+☑ Tue, Oct 20 — Current date
+☐ Wed, Oct 21
+☐ Thu, Oct 22
+☐ Fri, Oct 23
+
+**Week of Oct 26**
+
+☐ Mon, Oct 26
+☐ Tue, Oct 27
+☐ Wed, Oct 28
+☐ Thu, Oct 29
+☐ Fri, Oct 30
+
+The current source date must be shown with a checked, disabled checkbox and the label “Current date.” It should be visually identifiable but not selectable as a destination.
+
+The Choose dates section must show all other dates in the active date range, including dates before and after the source date. Do not restrict the list to future dates.
+
+### Shortcut selection behavior
+
+When Remaining Mondays is selected:
+- Automatically check the corresponding future Monday dates in the Choose dates section.
+- Keep the shortcut checkbox and individual date checkboxes synchronized.
+
+When Rest of this week is selected:
+- Automatically check the remaining dates in that same week after the source date.
+- Reflect those selections in Choose dates.
+
+If a shortcut is unchecked:
+- Remove the selection of the dates that were selected solely through that shortcut.
+
+If the user manually checks or unchecks individual dates:
+- Preserve those manual selections.
+- Do not unexpectedly remove manually selected dates when a shortcut is toggled.
+
+If a date is selected by multiple methods, it should count only once.
+
+Display a dynamic selection summary, such as:
+
+“4 additional dates selected”
+
+Include an Apply button.
+
+### Apply behavior
+
+When Apply is clicked:
+- Copy the source date’s selected time ranges to all selected destination dates.
+- Replace destination dates’ existing selected ranges.
+- Do not merge with existing destination ranges.
+- Do not copy the source date’s Outlook conflict decisions.
+- Each destination date should independently evaluate its own Outlook free/busy conflicts.
+- Close the Apply expansion and update the date list.
+
+If a selected destination date had previously been edited, show a contextual warning before applying:
+
+“This will replace availability you previously edited for Tue, Oct 20.”
+
+Provide an explicit confirmation action to proceed.
+
+## 6. Edited status
+
+When a date differs from its original mapped general availability, display a subtle:
+
+**Edited**
+
+indicator beside the date.
+
+The indicator should:
+- Be compact and low emphasis.
+- Appear in the date row.
+- Also appear beside dates in the Choose dates drawer.
+- Not use timestamps such as “Edited 4 minutes ago.”
+
+The distinction is semantic: the date has been changed for this cycle.
+
+## 7. Outlook free/busy conflict handling
+
+This is a critical part of the prototype.
+
+The interviewer explicitly authors their availability. Their selected range is authoritative by default.
+
+Outlook free/busy is contextual guidance, not a hard constraint.
+
+### Conflict display
+
+When a selected availability range overlaps an Outlook busy block, show the conflict directly beneath the affected time range inside the time-range editor.
+
+Do not display conflict information in a detached section elsewhere.
+
+Example selected range:
+
+2:00 PM–5:00 PM
+
+Immediately beneath it, show:
+
+“Outlook shows you as busy from 3:00–4:00 PM.”
+
+Then provide a checkbox:
+
+☐ Exclude 3:00–4:00 PM from my availability
+
+The checkbox should be visually associated with the specific conflict.
+
+### Conflict checkbox behavior
+
+The checkbox is preferred over a button for this interaction.
+
+Initially:
+- The checkbox is unchecked.
+- The full selected range remains available.
+- The Outlook conflict does not silently remove time from the interviewer’s explicit selection.
+- Saving is not blocked.
+
+When the interviewer checks the checkbox:
+- Exclude only the overlapping Outlook busy interval from effective availability.
+- Preserve the original authored time range as the selected range.
+- Update the effective availability summary.
+
+Example:
+
+Authored range: 2:00–5:00 PM
+
+Outlook busy interval: 3:00–4:00 PM
+
+Effective availability after exclusion:
+- 2:00–3:00 PM
+- 4:00–5:00 PM
+
+Display a resolved message:
+
+“3:00–4:00 PM excluded because you’re busy in Outlook.”
+
+The checkbox should remain checked so the user can reverse the decision.
+
+When unchecked again:
+- Restore the excluded interval to effective availability.
+- Display the original unresolved conflict message.
+- Full selected range counts as available again.
+
+### Outlook privacy and behavior rules
+
+- Never display Outlook event titles, descriptions, participants, or details.
+- Only show busy time intervals.
+- Outlook conflicts must not prevent entering or saving availability.
+- Conflict decisions apply to the specific date only.
+- Copying selected time ranges to another date does not copy the exclusion checkbox state.
+- The destination date must evaluate its own Outlook conflicts independently.
+- The interviewer’s explicit selection remains authoritative unless they opt to exclude a conflicting interval.
+
+## 8. Availability summary behavior
+
+Collapsed date rows should summarize the effective availability.
+
+For example:
+
+Before excluding an Outlook conflict:
+
+2:00–5:00 PM
+
+After excluding the conflict:
+
+2:00–3:00 PM · 4:00–5:00 PM
+
+Clearly reflect exclusions in the summary so the recruiter does not see a misleading amount of effective availability.
+
+Dates with Outlook conflicts should have a subtle contextual indicator, such as:
+
+**Outlook conflict**
+
+Avoid prominent warning colors unless there is a genuine blocking issue.
+
+## 9. Interaction and visual design requirements
+
+Use:
+- Compact, clean enterprise UI.
+- Neutral card surfaces and borders.
+- Clear section hierarchy.
+- Strong but restrained headings.
+- Consistent spacing and alignment.
+- Simple form controls.
+- Low-emphasis status indicators.
+- Inline editing rather than modals.
+- Buttons for Save, Cancel, Apply, Edit, Add time, and Remove.
+- Checkboxes for selecting destinations and excluding individual Outlook conflicts.
+
+Avoid:
+- A full calendar grid.
+- Decorative illustrations.
+- Excessive badges.
+- Heavy visual treatments.
+- Unnecessary confirmation dialogs.
+- Autosaving.
+- Detached conflict panels.
+- Overly dense or system-centric explanatory copy.
+
+The prototype should feel like a polished internal enterprise scheduling tool.
+
+## 10. Functional implementation requirements
+
+Implement the prototype with working UI state.
+
+All controls must be functional:
+- Tabs switch between availability modes.
+- Edit expands the correct row.
+- Time dropdowns change the selected time.
+- Add time creates a new interval.
+- Remove deletes an interval.
+- Presets replace draft ranges.
+- Save commits changes.
+- Cancel discards draft changes.
+- Apply to controls copy ranges to selected days/dates.
+- Shortcut selections synchronize with individual date checkboxes.
+- Choose dates expands and collapses.
+- Edited status updates when dates differ from baseline.
+- Outlook checkboxes update effective availability.
+- Time-zone context is clearly displayed.
+- Selection counts update dynamically.
+
+Use a single source of truth for availability state, including:
+- General availability by weekday.
+- Cycle availability by actual date.
+- Original mapped baseline for determining Edited state.
+- Outlook conflict intervals by date.
+- Per-date Outlook exclusion decisions.
+
+Do not use fake interactions where controls only look clickable.
+
+Create realistic sample data and initialize the prototype in a populated state so that the design is immediately understandable.
+
+The final result should be an interactive, visually polished prototype that demonstrates the complete interviewer availability workflow.
